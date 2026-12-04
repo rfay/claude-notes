@@ -18,7 +18,8 @@ Docs:
   claude.ai → Admin settings → Cloud environments, and creates the environment.
 * Claude Code 2.1.224 or later on the host (`claude self-hosted-runner --help`
   works). Here: 2.1.325 from the `claude-code@latest` cask.
-* Git 2.24 or later. macOS or Linux; Windows can't host a runner.
+* Git 2.24 or later. macOS or Linux here; for Windows, see
+  [Claude self-hosted runner on Windows](windows-self-hosted-runner.md).
 * The environment key is shown once when created. Copy it then.
 
 ## Setup used here
