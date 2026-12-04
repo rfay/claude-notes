@@ -67,6 +67,12 @@ Then check that no runner window is open and that `runner.log` shows a new
 `Registered: runner_id=...`. Setting the default terminal to Windows Console
 Host also stops the handoff, but for every console program on the machine.
 
+Applied on 2026-12-04, and it worked. After the restart, the process tree is
+`svchost` → `conhost.exe --headless` → `powershell.exe` (loop) → `claude.exe`,
+with no `OpenConsole.exe -Embedding` and no runner tab in Windows Terminal.
+`runner.log` shows the new runner registering, and the conversation that was
+running went on in a session on the new runner.
+
 ## Git and tools
 
 * Git uses Git Credential Manager (`credential.helper manager`). Until someone
