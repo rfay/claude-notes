@@ -14,7 +14,9 @@ broke, and what to do differently next time.
 | [Tailscale complexities](tailscale-complexities.md) | Tailscale SSH policy denials, tags versus owned devices, screen sharing paths |
 | [macOS Screen Sharing and Remote Management](macos-screen-sharing.md) | Why Screen Sharing rejected a correct password, and the `kickstart` fix |
 | [Keeping a remote MacBook awake](macos-keep-awake.md) | Letting a runner keep working with its lid closed |
+| [GUI testing with Claude](gui-testing-with-claude.md) | Displays, screenshots, and input for GUI tests on Linux, macOS, Windows, and WSL2, with a DDEV example |
 
 The machine in these notes is `macos-claude`, an Apple Silicon Mac on macOS 27,
 reached over a Tailscale tailnet, with an auto-login `testbot` user. The Windows
-page is about `rfay-lenovo`, a Windows 11 laptop.
+page is about `rfay-lenovo`, a Windows 11 laptop. The GUI testing example used
+an Ubuntu 26.04 EC2 instance.
