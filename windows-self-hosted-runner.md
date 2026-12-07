@@ -12,9 +12,11 @@ session, not as a service.
 * Claude Code from winget. The runner is
   `...\WinGet\Packages\Anthropic.ClaudeCode_...\claude.exe self-hosted-runner`.
 * `C:\Users\testbot\runner-setup\run-runner-loop.ps1` starts a runner with
-  `--capacity 1 --base-dir ...\workspace --log-file ...\runner.log --log-file-no-follow`.
+  `--capacity 1 --release-idle-session-min 60 --base-dir ...\workspace --log-file ...\runner.log --log-file-no-follow`.
   At capacity 1 a runner exits when its session ends, so the script loops. It
-  waits 60 s before restarting a runner that died within a minute.
+  waits 60 s before restarting a runner that died within a minute. See
+  [An idle session held the only slot](#an-idle-session-held-the-only-slot)
+  for why `--release-idle-session-min` is needed.
 * The scheduled task **Claude self-hosted runner** starts the loop at logon as
   `testbot`, with the Interactive logon type. Don't use "Run whether user is
   logged on or not": that runs it in session 0, where sessions can't see or
@@ -63,6 +65,16 @@ Stop-ScheduledTask  'Claude self-hosted runner'
 Start-ScheduledTask 'Claude self-hosted runner'
 ```
 
+On 2026-12-07, with the task started through `conhost.exe --headless`,
+`Stop-ScheduledTask` ended the loop but left the runner `claude.exe` and its
+session child running. Stop them before starting the task again:
+
+```powershell
+Stop-ScheduledTask 'Claude self-hosted runner'
+Get-Process claude -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-ScheduledTask 'Claude self-hosted runner'
+```
+
 Then check that no runner window is open and that `runner.log` shows a new
 `Registered: runner_id=...`. Setting the default terminal to Windows Console
 Host also stops the handoff, but for every console program on the machine.
@@ -72,6 +84,41 @@ Applied on 2026-12-04, and it worked. After the restart, the process tree is
 with no `OpenConsole.exe -Embedding` and no runner tab in Windows Terminal.
 `runner.log` shows the new runner registering, and the conversation that was
 running went on in a session on the new runner.
+
+## An idle session held the only slot
+
+On 2026-12-07 the runner hadn't taken a new session in two days. It was
+healthy: `http://127.0.0.1:8080/healthz` returned `status: ok`, polls had no
+errors, and `runner.log` was busy with token refreshes. But `healthz` showed
+`active_sessions: 1`. A session that started on 2026-12-05 and then went idle
+had held the only slot since then. Its debug log
+(`workspace\_sessions\<id>.claude-config\claude-code-debug.txt`) showed nothing
+but heartbeats.
+
+Why: the runner started with `idle-release=disabled (not configured)` in the
+`watchdog config` line of `runner.log`. Anthropic's control plane can send a
+session an idle limit, but it applies only on Linux runners. So on Windows an
+idle session keeps the slot until someone archives it.
+
+Fix: add `--release-idle-session-min 60` to `run-runner-loop.ps1` (a backup is
+at `run-runner-loop.ps1.bak-20261207`) and restart the task as above. A
+released session parks on the server, and the next message resumes it on a
+new runner. Before restarting, check that the session's checkout has nothing
+unpushed. On 2026-12-07 the new runner's `watchdog config` line showed
+`idle-release=1h (from --release-idle-session-min)`. It registered, and 36
+seconds later it picked up a session that had been waiting.
+
+To check for this again, run `healthz`. If it shows `active_sessions: 1` and
+no session is running, look for the last `Picked up session` line in
+`runner.log`.
+
+## Warning about the repository's settings
+
+When it starts a session in `ddev/ddev`, the runner logs
+`WARN (would refuse)` for the `env:` block in the repository's
+`.claude/settings.json` (`GOTEST_SHORT`, `DDEV_NO_INSTRUMENTATION`,
+`DDEV_RUN_TEST_ANYWAY`). For now it only warns. If a later runner version
+refuses, set those variables in `run-runner-loop.ps1` instead.
 
 ## Git and tools
 

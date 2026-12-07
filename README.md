@@ -7,7 +7,7 @@ broke, and what to do differently next time.
 | --- | --- |
 | [Setting up a test runner with Claude](test-runner-setup-with-claude.md) | Having Claude provision a macOS DDEV test runner with every Docker provider, over ssh |
 | [Claude self-hosted environment on macOS](claude-self-hosted-environment.md) | Running `claude self-hosted-runner` as a LaunchAgent that starts at boot |
-| [Claude self-hosted runner on Windows](windows-self-hosted-runner.md) | A scheduled task that keeps a runner in the desktop session, and hiding its console window |
+| [Claude self-hosted runner on Windows](windows-self-hosted-runner.md) | A scheduled task that keeps a runner in the desktop session, hiding its console window, and releasing idle sessions |
 | [Git and config for a runner that serves an org](self-hosted-runner-org-git.md) | Git credentials, host config and isolation when the runner serves an org; the git proxy and its alternatives |
 | [Commit identity and signed commits](commit-identity-and-signing.md) | Commits that name the session's GitHub account, and why signing happens on your own computer |
 | [Push approvals you can read](readable-push-approvals.md) | Getting Claude to push with one plain `git push` you can approve, and where that rule lives |
